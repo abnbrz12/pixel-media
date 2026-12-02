@@ -1,8 +1,1 @@
-{
-  "01_popcorn": {
-    "status": "failed",
-    "run": "46907236683",
-    "claimed_at": "2026-12-02T14:50:10.739196+00:00",
-    "error": "hosted file differs from the approved one: https://abnbrz12.github.io/pixel-media/01_popcorn/video.mp4"
-  }
-}
+{}
