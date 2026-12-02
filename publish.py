@@ -15,7 +15,7 @@ import urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEDULE = os.path.join(HERE, "schedule.json")
 STATE = os.path.join(HERE, "state.json")
-API = os.environ.get("IG_API", "https://graph.instagram.com/v27.0")
+API = os.environ.get("IG_API", "https://graph.facebook.com/v27.0")
 EXPECTED_USER = "abood.pixel"
 MAX_LATE = dt.timedelta(hours=6)
 POLL = float(os.environ.get("IG_POLL_SECONDS", "60"))
@@ -63,12 +63,12 @@ def call(method, path, **params):
 
 
 def account():
-    me = call("GET", "me", fields="user_id,username,account_type")
-    if isinstance(me.get("data"), list) and me["data"]:  # documented wrapper
-        me = me["data"][0]
-    if me.get("username") != EXPECTED_USER:
-        raise RuntimeError(f"token belongs to another account: {me.get('username')}")
-    return me
+    """Unified Login: the token belongs to a system user; find our account among the assigned ones."""
+    rows = call("GET", "me/assigned_instagram_accounts", fields="id,username").get("data", [])
+    mine = [r for r in rows if r.get("username") == EXPECTED_USER]
+    if len(mine) != 1:
+        raise RuntimeError(f"{EXPECTED_USER} is not among the {len(rows)} account(s) this token can reach")
+    return mine[0]
 
 
 def parse_time(p):
@@ -120,7 +120,7 @@ def do_publish(cfg, state):
         video, cover = f"{base}/{p['video']}", f"{base}/{p['cover']}"
         check_remote(video, p["video_sha256"])
         check_remote(cover, p["cover_sha256"])
-        uid = account()["user_id"]
+        uid = account()["id"]
         c = call("POST", f"{uid}/media", media_type="REELS", video_url=video, cover_url=cover,
                  caption=p["caption"], share_to_feed="true", is_ai_generated="true")
         rec["container"] = c["id"]
@@ -150,8 +150,8 @@ def main():
     cfg, state = load(SCHEDULE, None), load(STATE, {})
     if cmd == "check":
         me = account()
-        print("token OK for", me["username"], me.get("account_type"))
-        print(call("GET", f"{me['user_id']}/content_publishing_limit", fields="quota_usage,config"))
+        print("token OK for", me["username"])
+        print(call("GET", f"{me['id']}/content_publishing_limit", fields="quota_usage,config"))
         return
     validate(cfg)
     if cmd == "validate":
