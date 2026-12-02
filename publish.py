@@ -95,6 +95,8 @@ def validate(cfg):
 
 
 def due(cfg, state):
+    if cfg.get("paused") is True:
+        return None
     for p in sorted(cfg["posts"], key=parse_time):
         late = now() - parse_time(p)
         if p.get("approved") is True and p["id"] not in state and dt.timedelta(0) <= late <= MAX_LATE:
