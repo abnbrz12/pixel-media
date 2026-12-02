@@ -105,9 +105,19 @@ def due(cfg, state):
 
 
 def check_remote(url, sha):
-    with urllib.request.urlopen(url, timeout=120) as r:
-        if hashlib.sha256(r.read()).hexdigest() != sha:
-            raise RuntimeError("hosted file differs from the approved one: " + url)
+    """Wait until hosting serves exactly the approved bytes (a fresh push takes a minute or so)."""
+    last = "not available"
+    for n in range(int(os.environ.get("IG_HOST_TRIES", "20"))):
+        if n:
+            time.sleep(float(os.environ.get("IG_HOST_WAIT", "20")))
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                if hashlib.sha256(r.read()).hexdigest() == sha:
+                    return
+            last = "differs from the approved one"
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = str(e)
+    raise RuntimeError(f"hosted file {last}: {url}")
 
 
 def do_publish(cfg, state):

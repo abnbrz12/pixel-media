@@ -21,7 +21,7 @@ jobs:
   run:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
