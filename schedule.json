@@ -11,5 +11,6 @@
       "video_sha256": "58b5066cc93d7bf4e1bc1714e0818ed4924336a9ecb5a50b83aca03a2b1be919",
       "cover_sha256": "b69c5e5cf5b2a22087c164bca38599c94fa5ac62f5cfdc2404bfb0fd6fc9d239"
     }
-  ]
+  ],
+  "paused": true
 }
