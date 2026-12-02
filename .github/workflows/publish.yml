@@ -1,0 +1,53 @@
+name: publish
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = test the connection only"
+        type: choice
+        options: [check, publish]
+        default: check
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Check connection
+        if: inputs.mode == 'check'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 publish.py check
+      - name: Claim a due post
+        if: inputs.mode != 'check'
+        id: claim
+        run: |
+          python3 publish.py claim
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name publisher
+            git config user.email publisher@users.noreply.github.com
+            git add state.json
+            git commit -m "claim post"
+            git push
+            echo "claimed=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish
+        if: steps.claim.outputs.claimed == 'yes'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 publish.py publish
+      - name: Save result
+        if: always() && steps.claim.outputs.claimed == 'yes'
+        run: |
+          git add state.json
+          git diff --cached --quiet || { git commit -m "publish result"; git push; }

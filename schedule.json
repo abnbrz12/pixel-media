@@ -1,0 +1,15 @@
+{
+  "base_url": "https://abnbrz12.github.io/pixel-media",
+  "posts": [
+    {
+      "id": "01_popcorn",
+      "approved": false,
+      "publish_at": "2026-12-31T19:00:00+03:00",
+      "caption": "ليش الشامية تنفجر؟ 🍿\nجوّا كل حبة شوية ماي... ولمن توصل الحرارة لحوالي 180 درجة يصير بخار بضغط عالي، والقشرة ما تتحمل!\nوالقفزة؟ بسبب \"رجل\" من النشا تدفعها من القدر.\n\nشنو الشي اللي تريدني أشرحه بالبيكسل بعدين؟ اكتبه بالتعليقات 👇\n\n🤖 هذا الفيديو مصنوع بالذكاء الاصطناعي.\n\n#بوب_كورن #شامية #علوم #معلومة #شلون_يشتغل #ذكاء_اصطناعي #بكسل_ارت #pixelart #ai #science #popcorn",
+      "video": "01_popcorn/video.mp4",
+      "cover": "01_popcorn/cover.jpg",
+      "video_sha256": "58b5066cc93d7bf4e1bc1714e0818ed4924336a9ecb5a50b83aca03a2b1be919",
+      "cover_sha256": "b69c5e5cf5b2a22087c164bca38599c94fa5ac62f5cfdc2404bfb0fd6fc9d239"
+    }
+  ]
+}
